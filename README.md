@@ -92,13 +92,6 @@ Returns `422 Unprocessable Entity` with a message pointing at `amountKg`, since 
 be greater than 0. The same happens for a missing `cageId` or a malformed `timestamp`.
 
 
-## What I skipped, and why
-
-The assignment asked for at most one optional feature. I chose **input validation**
-(rejecting negative `amountKg`, missing `cageId`, and malformed `timestamp` — all
-handled via Pydantic's field constraints and typed fields, shown above). I picked
-this over the alternatives because it's the one that felt most natural to implement, and it can be implemented without much extra code.
-
 
 ## Testing
 
@@ -114,9 +107,21 @@ No automated tests are included. I tested manually via the
 6. Create with `amountKg: -5`, a missing `cageId`, and a malformed `timestamp` →
    confirm `422` in each case.
 
-Given more time, I'd add a small test folder using `pytest` and FastAPI's `TestClient`, with
-the store dependency (`get_store` in `app/dependencies.py`) overridden to a fresh
-instance per test to avoid shared state between tests.
+
+## Trade-offs and assumptions
+
+This implementation uses in-memory storage to keep the solution small and focused. This fits the scope of the assignment, but it also means feed events are lost when the process restarts. In a production system, I would replace this with persistent storage such as PostgreSQL or another database.
+
+I chose input validation as the optional feature because feed event data should be reliable before it is stored. The API rejects missing or invalid values such as empty `cageId`, empty `feedType`, negative `amountKg`, and malformed timestamps. I picked
+this over the alternatives because it's the one that felt most natural to implement as next step, and it can be implemented without much extra code.
+
+I intentionally did not add filtering, summary endpoints, authentication, Docker, or a real database. Those would be useful in a larger system.
+
+I used `PATCH` for updates because it allows partial updates to a feed event, for example changing only `amountKg`. A stricter alternative would be `PUT`, where the client must send the full updated feed event.
+
+Given more time, I would add automated tests using `pytest` and FastAPI’s `TestClient`, and I would make sure each test uses a fresh in-memory store so the tests do not share state.
+
+
 
 ## Project structure
 
